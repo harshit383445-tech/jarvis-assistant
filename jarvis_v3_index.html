@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06152b">
+<title>J.A.R.V.I.S. 3.0</title>
+<style>
+:root{--cyan:#63dfff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 28%,#103c65,#071a31 48%,#020914 100%);color:#d9f5ff;font-family:Arial,sans-serif;display:flex;justify-content:center;padding:22px 16px}.app{width:min(100%,460px);text-align:center}.top{display:flex;justify-content:space-between;color:#75cfff;font-size:11px;letter-spacing:2px}h1{font-size:34px;letter-spacing:9px;margin:30px 0 5px;text-shadow:0 0 18px #31bfff}.sub{font-size:10px;letter-spacing:4px;color:#6ebde4}.orb{width:210px;height:210px;margin:34px auto 22px;border-radius:50%;border:2px solid #3bc7ff;box-shadow:0 0 18px #087eb7,inset 0 0 28px #087eb7;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#0b4770,#09243f 48%,#06172b 70%)}.orb:before{content:"";position:absolute;inset:12px;border:1px dashed #52d5ff;border-radius:50%;animation:spin 18s linear infinite}.orb:after{content:"";position:absolute;inset:28px;border:1px solid #52d5ff;border-radius:50%;opacity:.65}.orb span{font-size:48px;color:#b9f3ff;text-shadow:0 0 20px #62dfff;z-index:1}@keyframes spin{to{transform:rotate(360deg)}}.clock{font-size:38px;letter-spacing:4px;margin:18px 0 4px}.date{color:#8bc9e8;font-size:14px}.status{margin:28px 0 12px;color:#75dfff;letter-spacing:3px;font-size:12px;min-height:18px}.transcript{min-height:30px;color:#d5efff;font-size:16px;margin:10px 0 18px}button,select{font:inherit;color:#dff8ff}button{background:#0c2b49;border:1px solid #168bc5;border-radius:17px;padding:17px 14px;box-shadow:0 0 10px #087eb733;cursor:pointer}button:active{background:#12466d}.primary{width:100%;font-size:19px;font-weight:bold;padding:20px;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid button{font-size:15px;min-height:66px}.settings{margin-top:18px;text-align:left;border:1px solid #17648d;border-radius:14px;padding:14px;background:#071d34}.settings label{display:block;color:#91d8f4;font-size:13px;margin-bottom:8px}select{width:100%;background:#0b2a47;border:1px solid #267ba7;border-radius:9px;padding:11px;margin-bottom:12px}.note{font-size:12px;line-height:1.6;color:#9bc5dc;margin:18px 4px}@media(max-width:360px){.clock{font-size:30px}.orb{width:185px;height:185px}}
+</style></head>
+<body><main class="app">
+<div class="top"><span>PERSONAL AI INTERFACE</span><span>READY</span></div>
+<h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="orb"><span>✧</span></div>
+<div class="clock" id="clock">--:--:--</div><div class="date" id="date">Loading date…</div>
+<div class="status" id="status">SYSTEM READY · AWAITING COMMAND</div><div class="transcript" id="transcript">Namaste, Sir. Main aapki assistant hoon.</div>
+<button class="primary" id="talk">🎙 TAP TO TALK</button>
+<div class="grid"><button id="gemini">✦ OPEN GEMINI</button><button id="weather">☼ WEATHER</button><button id="youtube">▶ YOUTUBE</button><button id="calendar">▦ CALENDAR</button></div>
+<section class="settings"><label for="voice">ASSISTANT VOICE</label><select id="voice"><option value="">Auto-select Hindi voice</option></select><label for="language">SPEECH RECOGNITION LANGUAGE</label><select id="language"><option value="hi-IN">Hindi (India)</option><option value="en-IN">English (India)</option></select><button id="test" style="width:100%;padding:12px">▶ TEST VOICE</button></section>
+<p class="note">Voice commands work while this page is open. Try: “time kya hua hai”, “aaj ki date”, “YouTube kholo”, “Gemini kholo”, or “weather”. Open-ended AI chat is handled in Gemini. Microphone permission and internet may be required.</p><div class="sub">JARVIS · MOBILE INTERFACE</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition;let voices=[];
+function tick(){const n=new Date();$('clock').textContent=n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').textContent=n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}tick();setInterval(tick,1000);
+function loadVoices(){voices=speechSynthesis.getVoices();const s=$('voice'),old=s.value;s.innerHTML='<option value="">Auto-select Hindi voice</option>';voices.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name+' ('+v.lang+')';s.appendChild(o)});if(old)s.value=old}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function getVoice(){if($('voice').value!=='')return voices[Number($('voice').value)];let hi=voices.filter(v=>/^hi[-_]/i.test(v.lang));return hi.find(v=>/female|woman|samantha|neerja|heera|kalpana|lekha/i.test(v.name))||hi[0]||voices.find(v=>/^en-IN/i.test(v.lang))||null}
+function speak(t){$('transcript').textContent=t;if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t),v=getVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hi-IN';u.rate=.82;u.pitch=1.05;u.volume=1;speechSynthesis.speak(u)}
+function openPage(u){window.open(u,'_blank','noopener')}
+function command(raw){let s=raw.toLowerCase();$('transcript').textContent='You: '+raw;
+if(/time|समय|टाइम|kitne baje|कितने बजे/.test(s)){speak('Sir, abhi '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+' baje hain.')}
+else if(/date|तारीख|आज कौन सा दिन|दिन क्या/.test(s)){speak('Sir, aaj '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai.')}
+else if(/weather|मौसम/.test(s)){speak('Sir, main weather search khol rahi hoon.');openPage('https://www.google.com/search?q=weather+today')}
+else if(/youtube|यूट्यूब/.test(s)){speak('Opening YouTube, Sir.');openPage('https://www.youtube.com')}
+else if(/calendar|कैलेंडर/.test(s)){speak('Opening calendar, Sir.');openPage('https://calendar.google.com')}
+else if(/gemini|जेमिनी|question|सवाल|पूछ/.test(s)){speak('Sir, is sawaal ke liye Gemini khol rahi hoon.');openPage('https://gemini.google.com')}
+else if(/namaste|नमस्ते|hello|हैलो/.test(s)){speak('Namaste, Sir. Main JARVIS hoon. Aapki kya madad kar sakti hoon?')}
+else{speak('Sir, is command ke liye main Gemini khol sakti hoon.');openPage('https://gemini.google.com')}}
+function start(){if(!SR){$('status').textContent='VOICE INPUT NOT SUPPORTED · TRY CHROME';speak('Sir, is browser mein voice input supported nahi hai.');return}let r=new SR();r.lang=$('language').value;r.interimResults=false;r.maxAlternatives=1;r.onstart=()=>$('status').textContent='LISTENING · SPEAK NOW';r.onerror=e=>$('status').textContent='MICROPHONE ERROR: '+e.error.toUpperCase();r.onresult=e=>command(e.results[0][0].transcript);r.onend=()=>{if($('status').textContent.startsWith('LISTENING'))$('status').textContent='SYSTEM READY · AWAITING COMMAND'};try{r.start()}catch(e){$('status').textContent='PLEASE WAIT AND TRY AGAIN'}}
+$('talk').onclick=start;$('gemini').onclick=()=>openPage('https://gemini.google.com');$('weather').onclick=()=>openPage('https://www.google.com/search?q=weather+today');$('youtube').onclick=()=>openPage('https://www.youtube.com');$('calendar').onclick=()=>openPage('https://calendar.google.com');$('test').onclick=()=>speak('Good evening, Sir. Main JARVIS hoon. Aapka system taiyaar hai. Main aapki madad ke liye haazir hoon.');
+</script></body></html>
